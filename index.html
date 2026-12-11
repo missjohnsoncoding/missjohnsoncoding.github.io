@@ -1,13 +1,243 @@
 <!DOCTYPE html>
 <html>
 <head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>ScienceOS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --purple:#51427D;
+    --blue:#A8DADC;
+    --green:#D8F3DC;
+    --bg:#F8FAFC;
+    --card:#FFFFFF;
+    --text:#1E293B;
+    --border:#E2E8F0;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+.topbar{
+    background:white;
+    height:80px;
+    display:flex;
+    align-items:center;
+    padding:0 40px;
+    border-bottom:1px solid var(--border);
+}
+
+.logo{
+    width:50px;
+    height:50px;
+    background:var(--purple);
+    border-radius:12px;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:24px;
+}
+
+.title{
+    margin-left:15px;
+    font-size:32px;
+    font-weight:600;
+}
+
+.nav{
+    margin-left:50px;
+    display:flex;
+    gap:15px;
+}
+
+.nav button{
+    border:none;
+    background:#EDF7F2;
+    padding:12px 20px;
+    border-radius:14px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+    padding:40px;
+}
+
+.today{
+    margin-bottom:30px;
+}
+
+.today-label{
+    color:#64748B;
+    letter-spacing:2px;
+    font-size:14px;
+}
+
+.date{
+    font-size:60px;
+    font-weight:700;
+}
+
+.controls{
+    display:flex;
+    gap:15px;
+    margin-top:30px;
+}
+
+.controls button{
+    padding:14px 24px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.sync{
+    background:var(--purple)!important;
+    color:white;
+}
+
+.card{
+    background:white;
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:25px;
+    margin-top:25px;
+}
+
+.card h2{
+    margin-bottom:20px;
+}
+
+.lesson{
+    border-left:6px solid var(--blue);
+}
+
+.lesson-title{
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#64748B;
+    margin-bottom:20px;
+}
+
+.checklist{
+    line-height:2;
+}
+
+</style>
+
 </head>
 <body>
 
-<h1>ScienceOS</h1>
+<div class="topbar">
 
-<p>If you can see this page, GitHub Pages is working.</p>
+<div class="logo">S</div>
+
+<div class="title">
+ScienceOS
+</div>
+
+<div class="nav">
+<button>Lessons</button>
+<button>Reminders</button>
+<button>Behaviour</button>
+<button>Student Notes</button>
+<button>Duty</button>
+</div>
+
+</div>
+
+<div class="container">
+
+<div class="today">
+
+<div class="today-label">
+TODAY
+</div>
+
+<div class="date">
+Friday 11 December
+</div>
+
+<div class="controls">
+<button>◀</button>
+<button>11/12/2026</button>
+<button>▶</button>
+<button>Today</button>
+<button>Tomorrow</button>
+<button class="sync">Sync Docs</button>
+</div>
+
+</div>
+
+<div class="card lesson">
+
+<div class="subtitle">
+8.2 Science • Period 1 • S14
+</div>
+
+<div class="lesson-title">
+Choc Chip Cookie Mining
+</div>
+
+<div class="checklist">
+
+□ Review previous lesson<br>
+
+□ Complete student survey<br>
+
+□ Read coal energy article<br>
+
+□ List mining advantages and disadvantages<br>
+
+□ Complete cookie mining practical<br>
+
+□ Exit ticket
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Duties Today</h2>
+
+No duties rostered.
+
+</div>
+
+<div class="card">
+
+<h2>Due Soon</h2>
+
+Nothing due. Nice.
+
+</div>
+
+</div>
 
 </body>
 </html>
