@@ -147,3 +147,57 @@ body{
 }
 
 </style>
+.lesson-card{
+    background:white;
+    border-radius:24px;
+    padding:24px;
+    margin-top:24px;
+    border:1px solid var(--border);
+}
+
+.class-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.class-dot{
+    width:18px;
+    height:18px;
+    border-radius:50%;
+}
+
+.y7{background:#D8F3DC;}
+.y8{background:#A8DADC;}
+.y9{background:#CDB4DB;}
+.y10{background:#FFD6A5;}
+
+.class-name{
+    font-size:24px;
+    font-weight:600;
+}
+
+.lesson-links{
+    display:flex;
+    gap:10px;
+    margin-top:15px;
+    margin-bottom:20px;
+}
+
+.lesson-links a{
+    text-decoration:none;
+    background:#F1F5F9;
+    padding:8px 15px;
+    border-radius:10px;
+    color:var(--text);
+    font-size:14px;
+}
+
+.tasks{
+    padding-left:10px;
+}
+
+.task{
+    margin-bottom:10px;
+}
