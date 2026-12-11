@@ -201,3 +201,27 @@ body{
 .task{
     margin-bottom:10px;
 }
+
+.toggle-btn{
+
+    background:var(--green);
+
+    border:none;
+
+    padding:10px 15px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    margin-top:10px;
+
+}
+
+.lesson-content{
+
+    margin-top:20px;
+
+    line-height:1.8;
+
+}
