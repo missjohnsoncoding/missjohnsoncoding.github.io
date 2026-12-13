@@ -1,88 +1,141 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ScienceOS</title>
+<title>ScienceOS | Teaching Dashboard</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-    
+
+<script src="script.js" defer></script>
 </head>
+
 <body>
 
-<div class="topbar">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <div class="brand-name">ScienceOS</div>
+      <div class="brand-subtitle">Your teaching workspace</div>
+    </div>
+  </div>
 
-<div class="logo">S</div>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="nav-active" type="button">Today's Lessons</button>
+    <button type="button" disabled title="Coming soon">Reminders</button>
+    <button type="button" disabled title="Coming soon">Assessments</button>
+    <button type="button" disabled title="Coming soon">Settings</button>
+  </nav>
+</header>
 
-<div class="title">
-ScienceOS
-</div>
+<main class="container">
 
-<div class="nav">
-<button>Lessons</button>
-<button>Reminders</button>
-<button>Behaviour</button>
-<button>Student Notes</button>
-<button>Duty</button>
-</div>
+  <section class="welcome">
+    <div>
+      <div class="eyebrow">YOUR DAILY WORKSPACE</div>
+      <h1>Today's teaching<span class="heading-dot">.</span></h1>
+      <p>Everything you need for your lessons, all in one place.</p>
+    </div>
 
-</div>
+    <div class="live-badge">
+      <span class="live-dot"></span>
+      Connected to Google Docs
+    </div>
+  </section>
 
-<div class="container">
+  <section class="date-panel">
+    <div class="date-info">
+      <span class="section-label">VIEWING LESSONS FOR</span>
+      <h2 id="displayDate">Loading date...</h2>
+    </div>
 
-<div class="today">
+    <div class="date-controls">
+      <button id="prevDay" type="button" aria-label="Previous day">←</button>
+      <input type="date" id="datePicker" aria-label="Select date">
+      <button id="nextDay" type="button" aria-label="Next day">→</button>
+      <button id="todayButton" type="button">Today</button>
+      <button id="refreshButton" class="primary-button" type="button">
+        ↻ Refresh lessons
+      </button>
+    </div>
+  </section>
 
-<div class="today-label">
-TODAY
-</div>
+  <section class="dashboard">
 
-<div class="date">
-Friday 11 December
-</div>
+    <div class="lessons-column">
 
-<div class="controls">
-<button>◀</button>
-<button>11/12/2026</button>
-<button>▶</button>
-<button>Today</button>
-<button>Tomorrow</button>
-<button class="sync">Sync Docs</button>
-</div>
+      <div class="section-heading">
+        <div>
+          <h2>My lessons</h2>
+          <p>Full instructions from your running planning documents</p>
+        </div>
 
-</div>
+        <span class="lesson-count" id="lessonCount">0 lessons</span>
+      </div>
 
-<div id="lessonContainer">
+      <div id="statusMessage" class="status-message" role="status">
+        Loading your lessons...
+      </div>
 
-Loading lessons...
+      <div id="lessonContainer"></div>
 
-</div>
+    </div>
 
-</div>
+    <aside class="sidebar">
 
-<div class="card">
+      <div class="side-card">
+        <div class="side-icon purple-icon">✦</div>
+        <h3>Daily overview</h3>
+        <p>Your teaching day at a glance.</p>
 
-<h2>Duties Today</h2>
+        <div class="overview-stat">
+          <span>Lessons found</span>
+          <strong id="totalLessons">0</strong>
+        </div>
 
-No duties rostered.
+        <div class="overview-stat">
+          <span>Classes</span>
+          <strong id="totalClasses">0</strong>
+        </div>
 
-</div>
+        <div class="overview-stat">
+          <span>First lesson</span>
+          <strong id="firstLesson">—</strong>
+        </div>
+      </div>
 
-<div class="card">
+      <div class="side-card">
+        <div class="side-icon green-icon">◷</div>
+        <h3>Room changes</h3>
+        <p>
+          Compass timetable integration is coming next.
+          Your live rooms will appear here.
+        </p>
+        <span class="coming-soon">Not connected yet</span>
+      </div>
 
-<h2>Due Soon</h2>
+      <div class="side-card">
+        <div class="side-icon blue-icon">⚙</div>
+        <h3>Class documents</h3>
+        <p>
+          Soon you'll be able to add and change your
+          running Google Docs directly in ScienceOS Settings.
+        </p>
+        <span class="coming-soon">Coming next</span>
+      </div>
 
-Nothing due. Nice.
+    </aside>
 
-</div>
+  </section>
 
-</div>
-    
-<script src="script.js"></script>
-    
+</main>
+
+<footer>
+  ScienceOS · Your teaching, beautifully organised.
+</footer>
+
 </body>
 </html>
