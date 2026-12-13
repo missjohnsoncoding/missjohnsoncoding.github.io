@@ -145,49 +145,49 @@ function safeURL(value) {
 // ==========================================
 
 function makeTextWithLinks(text, embeddedLinks = []) {
+
   const fragment = document.createDocumentFragment();
   const value = String(text || "");
 
   const links = [];
 
-  // Embedded links from Google Docs.
+  // Find embedded Google Docs links by visible text.
   embeddedLinks.forEach(link => {
+
     const url = safeURL(link.url);
+    const label = String(link.label || "").trim();
 
-    if (!url) return;
+    if (!url || !label) return;
 
-    const start = Number(link.start);
-    const end = Number(link.end);
+    const start = value.indexOf(label);
 
-    if (
-      Number.isInteger(start) &&
-      Number.isInteger(end) &&
-      start >= 0 &&
-      end <= value.length &&
-      end > start
-    ) {
+    if (start >= 0) {
       links.push({
-        start,
-        end,
-        url
+        start: start,
+        end: start + label.length,
+        url: url
       });
     }
+
   });
 
-  // Also recognise visible URLs.
+  // Find URLs written directly in the lesson text.
   const regex = /https?:\/\/[^\s<>"\]]+/g;
+
   let match;
 
   while ((match = regex.exec(value)) !== null) {
+
     const url = safeURL(match[0]);
 
     if (url) {
       links.push({
         start: match.index,
         end: match.index + match[0].length,
-        url
+        url: url
       });
     }
+
   }
 
   links.sort((a, b) => a.start - b.start);
@@ -195,13 +195,17 @@ function makeTextWithLinks(text, embeddedLinks = []) {
   let cursor = 0;
 
   links.forEach(link => {
+
     if (link.start < cursor) return;
 
     fragment.appendChild(
-      document.createTextNode(value.slice(cursor, link.start))
+      document.createTextNode(
+        value.slice(cursor, link.start)
+      )
     );
 
     const anchor = document.createElement("a");
+
     anchor.href = link.url;
     anchor.target = "_blank";
     anchor.rel = "noopener noreferrer";
@@ -210,6 +214,7 @@ function makeTextWithLinks(text, embeddedLinks = []) {
     fragment.appendChild(anchor);
 
     cursor = link.end;
+
   });
 
   fragment.appendChild(
@@ -217,12 +222,8 @@ function makeTextWithLinks(text, embeddedLinks = []) {
   );
 
   return fragment;
+
 }
-
-
-// ==========================================
-// SORT LESSONS BY TIME
-// ==========================================
 
 function getMinutes(time) {
   const match = String(time || "").match(
