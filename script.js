@@ -19,18 +19,14 @@ const statusMessage = document.getElementById("statusMessage");
 // ==========================================
 
 function formatAPI(date) {
-  const day = String(date.getDate()).padStart(2, "0");
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-
-  return `${day}/${month}`;
+  return String(date.getDate()).padStart(2, "0") + "/" +
+    String(date.getMonth() + 1).padStart(2, "0");
 }
 
 function formatInput(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
+  return date.getFullYear() + "-" +
+    String(date.getMonth() + 1).padStart(2, "0") + "-" +
+    String(date.getDate()).padStart(2, "0");
 }
 
 function updateDateDisplay() {
@@ -66,35 +62,35 @@ async function loadLessons() {
   statusMessage.textContent = "Loading your lessons...";
   lessonContainer.replaceChildren();
 
-  const date = formatAPI(selectedDate);
-
   try {
     const response = await fetch(
-      `${API_URL}?date=${encodeURIComponent(date)}&t=${Date.now()}`,
+      API_URL + "?date=" +
+      encodeURIComponent(formatAPI(selectedDate)) +
+      "&t=" + Date.now(),
       { cache: "no-store" }
     );
 
     if (!response.ok) {
-      throw new Error(`API returned HTTP ${response.status}`);
+      throw new Error("API returned HTTP " + response.status);
     }
 
-    const data = await response.json();
+    const lessons = await response.json();
 
     if (currentRequest !== requestNumber) return;
 
-    if (!Array.isArray(data)) {
-      throw new Error(data.error || "Unexpected API response");
+    if (!Array.isArray(lessons)) {
+      throw new Error(lessons.error || "Invalid API response");
     }
 
-    renderLessons(data);
+    renderLessons(lessons);
 
   } catch (error) {
     if (currentRequest !== requestNumber) return;
 
-    console.error("ScienceOS:", error);
+    console.error(error);
 
     statusMessage.textContent =
-      "Unable to load lessons. Check your Apps Script deployment and permissions.";
+      "Unable to load lessons. Check the Apps Script deployment.";
 
     updateOverview([]);
   }
@@ -107,99 +103,37 @@ async function loadLessons() {
 
 function getClassColours(className) {
   const name = String(className || "");
-
-  const yearMatch = name.match(/(?:^|\D)(7|8|9|10)(?=\D|$)/);
-  const year = yearMatch ? yearMatch[1] : "";
+  const match = name.match(/(?:^|\D)(7|8|9|10)(?=\D|$)/);
+  const year = match ? match[1] : "";
 
   const colours = {
-    "7": {
-      accent: "#8DCCA6",
-      tint: "#EAF7EE"
-    },
-    "8": {
-      accent: "#8BCBD8",
-      tint: "#EAF7FA"
-    },
-    "9": {
-      accent: "#A99AD4",
-      tint: "#F1EDFA"
-    },
-    "10": {
-      accent: "#E8B78E",
-      tint: "#FFF3E9"
-    }
+    "7": { accent: "#8DCCA6", tint: "#EAF7EE" },
+    "8": { accent: "#8BCBD8", tint: "#EAF7FA" },
+    "9": { accent: "#A99AD4", tint: "#F1EDFA" },
+    "10": { accent: "#E8B78E", tint: "#FFF3E9" }
   };
 
-  return colours[year] || {
-    accent: "#A99AD4",
-    tint: "#F1EDFA"
-  };
+  return colours[year] || colours["9"];
 }
 
 
 // ==========================================
-// SAFE TEXT AND LINKS
+// URL HANDLING
 // ==========================================
 
-function makeTextWithLinks(text) {
-  const fragment = document.createDocumentFragment();
-  const value = String(text || "");
-
-  const urlRegex = /https?:\/\/[^\s<>"\]]+/g;
-  let lastIndex = 0;
-  let match;
-
-  while ((match = urlRegex.exec(value)) !== null) {
-    fragment.appendChild(
-      document.createTextNode(value.slice(lastIndex, match.index))
-    );
-
-    let url = match[0];
-    const punctuation = /[.,;!?]+$/;
-    const trailing = url.match(punctuation);
-
-    if (trailing) {
-      url = url.slice(0, -trailing[0].length);
-    }
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = url;
-
-    fragment.appendChild(link);
-
-    if (trailing) {
-      fragment.appendChild(
-        document.createTextNode(trailing[0])
-      );
-    }
-
-    lastIndex = match.index + match[0].length;
-  }
-
-  fragment.appendChild(
-    document.createTextNode(value.slice(lastIndex))
-  );
-
-  return fragment;
-}
-
-function getURLs(text) {
-  const matches = String(text || "").match(/https?:\/\/[^\s<>"\]]+/g);
-
-  return matches
-    ? matches.map(url => url.replace(/[.,;!?]+$/, ""))
-    : [];
-}
-
-function safeURL(url) {
+function safeURL(value) {
   try {
-    const parsed = new URL(url);
-    return ["https:", "http:"].includes(parsed.protocol)
+    const cleaned = String(value || "")
+      .trim()
+      .replace(/^[\[\(\s]+/, "")
+      .replace(/[\]\s]+$/, "");
+
+    const parsed = new URL(cleaned);
+
+    return ["http:", "https:"].includes(parsed.protocol)
       ? parsed.href
       : null;
+
   } catch {
     return null;
   }
@@ -207,30 +141,88 @@ function safeURL(url) {
 
 
 // ==========================================
-// LESSON RENDERING
+// RENDER TEXT WITH EMBEDDED LINKS
 // ==========================================
 
-function renderLessons(lessons) {
-  lessonContainer.replaceChildren();
+function makeTextWithLinks(text, embeddedLinks = []) {
+  const fragment = document.createDocumentFragment();
+  const value = String(text || "");
 
-  const sorted = [...lessons].sort((a, b) => {
-    return getMinutes(a.time) - getMinutes(b.time);
+  const links = [];
+
+  // Embedded links from Google Docs.
+  embeddedLinks.forEach(link => {
+    const url = safeURL(link.url);
+
+    if (!url) return;
+
+    const start = Number(link.start);
+    const end = Number(link.end);
+
+    if (
+      Number.isInteger(start) &&
+      Number.isInteger(end) &&
+      start >= 0 &&
+      end <= value.length &&
+      end > start
+    ) {
+      links.push({
+        start,
+        end,
+        url
+      });
+    }
   });
 
-  updateOverview(sorted);
+  // Also recognise visible URLs.
+  const regex = /https?:\/\/[^\s<>"\]]+/g;
+  let match;
 
-  if (sorted.length === 0) {
-    statusMessage.textContent =
-      "No lessons found for this date. Try another day.";
-    return;
+  while ((match = regex.exec(value)) !== null) {
+    const url = safeURL(match[0]);
+
+    if (url) {
+      links.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        url
+      });
+    }
   }
 
-  statusMessage.textContent = "";
+  links.sort((a, b) => a.start - b.start);
 
-  sorted.forEach(lesson => {
-    lessonContainer.appendChild(createLessonCard(lesson));
+  let cursor = 0;
+
+  links.forEach(link => {
+    if (link.start < cursor) return;
+
+    fragment.appendChild(
+      document.createTextNode(value.slice(cursor, link.start))
+    );
+
+    const anchor = document.createElement("a");
+    anchor.href = link.url;
+    anchor.target = "_blank";
+    anchor.rel = "noopener noreferrer";
+    anchor.textContent = value.slice(link.start, link.end);
+
+    fragment.appendChild(anchor);
+
+    cursor = link.end;
   });
+
+  fragment.appendChild(
+    document.createTextNode(value.slice(cursor))
+  );
+
+  return fragment;
 }
+
+
+// ==========================================
+// SORT LESSONS BY TIME
+// ==========================================
 
 function getMinutes(time) {
   const match = String(time || "").match(
@@ -241,11 +233,36 @@ function getMinutes(time) {
 
   let hours = Number(match[1]) % 12;
 
-  if (match[3].toUpperCase() === "PM") {
-    hours += 12;
-  }
+  if (match[3].toUpperCase() === "PM") hours += 12;
 
   return hours * 60 + Number(match[2]);
+}
+
+
+// ==========================================
+// RENDER LESSONS
+// ==========================================
+
+function renderLessons(lessons) {
+  lessonContainer.replaceChildren();
+
+  const sorted = [...lessons].sort(
+    (a, b) => getMinutes(a.time) - getMinutes(b.time)
+  );
+
+  updateOverview(sorted);
+
+  if (!sorted.length) {
+    statusMessage.textContent =
+      "No lessons found for this date.";
+    return;
+  }
+
+  statusMessage.textContent = "";
+
+  sorted.forEach(lesson => {
+    lessonContainer.appendChild(createLessonCard(lesson));
+  });
 }
 
 function createLessonCard(lesson) {
@@ -253,7 +270,6 @@ function createLessonCard(lesson) {
 
   const card = document.createElement("article");
   card.className = "lesson-card";
-
   card.style.setProperty("--class-accent", colours.accent);
   card.style.setProperty("--class-tint", colours.tint);
 
@@ -281,101 +297,111 @@ function createLessonCard(lesson) {
   header.append(classLine, title);
   card.appendChild(header);
 
-  // FULL INSTRUCTIONS
+  // FULL LESSON INSTRUCTIONS
   const body = document.createElement("div");
   body.className = "lesson-body";
 
   const heading = document.createElement("div");
   heading.className = "content-heading";
   heading.textContent = "Lesson instructions";
-
   body.appendChild(heading);
 
   const instructions = Array.isArray(lesson.instructions)
     ? lesson.instructions
     : [];
 
-  if (instructions.length === 0) {
+  const instructionLinks = Array.isArray(lesson.instructionLinks)
+    ? lesson.instructionLinks
+    : [];
+
+  if (!instructions.length) {
     const empty = document.createElement("p");
     empty.textContent = "No instructions added yet.";
     body.appendChild(empty);
   }
 
-  instructions.forEach(item => {
+  instructions.forEach((item, index) => {
     const instruction = document.createElement("div");
     instruction.className = "instruction";
-    instruction.appendChild(makeTextWithLinks(item));
+
+    const linksForItem = instructionLinks.filter(
+      link => link.instructionIndex === index
+    );
+
+    instruction.appendChild(
+      makeTextWithLinks(item, linksForItem)
+    );
+
     body.appendChild(instruction);
   });
 
   card.appendChild(body);
 
-  // RESOURCES
+  // COLLAPSIBLE RESOURCES
   const footer = document.createElement("div");
   footer.className = "lesson-footer";
 
   const resources = new Map();
 
-  instructions.forEach(item => {
-    getURLs(item).forEach(url => {
-      const clean = safeURL(url);
+  function addResource(label, url) {
+    const clean = safeURL(url);
+    if (!clean) return;
 
-      if (clean) {
-        resources.set(clean, clean);
-      }
-    });
-  });
+    resources.set(clean, label || clean);
+  }
 
   if (Array.isArray(lesson.links)) {
-    lesson.links.forEach(item => {
-      const url = typeof item === "string" ? item : item.url;
-      const clean = safeURL(url);
-
-      if (clean) {
-        const label =
-          typeof item === "object" && item.label
-            ? item.label
-            : clean;
-
-        resources.set(clean, label);
+    lesson.links.forEach(link => {
+      if (typeof link === "string") {
+        addResource(link, link);
+      } else {
+        addResource(link.label, link.url);
       }
     });
   }
+
+  instructions.forEach(item => {
+    const urls = String(item).match(/https?:\/\/[^\s<>"\]]+/g) || [];
+
+    urls.forEach(url => addResource(url, url));
+  });
 
   const details = document.createElement("details");
   details.className = "resource-details";
 
   const summary = document.createElement("summary");
-  summary.textContent = `Resources & links (${resources.size})`;
+  summary.textContent =
+    "Resources & links (" + resources.size + ")";
 
   details.appendChild(summary);
 
-  if (resources.size > 0) {
+  if (resources.size) {
     const list = document.createElement("ul");
     list.className = "resource-list";
 
     resources.forEach((label, url) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
+      const li = document.createElement("li");
+      const a = document.createElement("a");
 
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = label;
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = label;
 
-      item.appendChild(link);
-      list.appendChild(item);
+      li.appendChild(a);
+      list.appendChild(li);
     });
 
     details.appendChild(list);
   } else {
-    const empty = document.createElement("p");
-    empty.textContent = "No resource links found.";
-    details.appendChild(empty);
+    const p = document.createElement("p");
+    p.textContent = "No resource links found.";
+    details.appendChild(p);
   }
 
   footer.appendChild(details);
 
+  // RUNNING DOCUMENT
   const docURL = safeURL(lesson.docUrl);
 
   if (docURL) {
@@ -405,7 +431,7 @@ function updateOverview(lessons) {
   );
 
   document.getElementById("lessonCount").textContent =
-    `${lessons.length} ${lessons.length === 1 ? "lesson" : "lessons"}`;
+    lessons.length + (lessons.length === 1 ? " lesson" : " lessons");
 
   document.getElementById("totalLessons").textContent =
     lessons.length;
@@ -414,9 +440,7 @@ function updateOverview(lessons) {
     classes.size;
 
   const first = lessons.length
-    ? String(lessons[0].time || "").match(
-        /\d{1,2}:\d{2}\s*[AP]M/i
-      )
+    ? String(lessons[0].time || "").match(/\d{1,2}:\d{2}\s*[AP]M/i)
     : null;
 
   document.getElementById("firstLesson").textContent =
@@ -442,9 +466,7 @@ document.getElementById("todayButton").addEventListener("click", () => {
   loadLessons();
 });
 
-document.getElementById("refreshButton").addEventListener("click", () => {
-  loadLessons();
-});
+document.getElementById("refreshButton").addEventListener("click", loadLessons);
 
 datePicker.addEventListener("change", event => {
   const value = event.target.value;
